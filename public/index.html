@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw Me a Country</title>
+<meta name="description" content="Meet a stranger. Draw a secret country in 30 seconds. Guess theirs.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0f6f78;--deep:#08474e;--paper:#fffdf6;--ink:#1d2340;--sun:#ffc43d;--stamp:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:500;background:var(--sea);color:var(--paper);min-height:100vh;overflow-x:hidden}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 50px;text-align:center;position:relative;z-index:1}
+h1,h2,.brand,.num{font-family:"Lilita One",system-ui,sans-serif;font-weight:400}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;text-align:left}
+.brand{font-size:1.3rem}
+h1{font-size:clamp(3rem,11vw,6rem);line-height:.98;margin:14px 0}
+h2{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.1;margin:8px 0}
+p{font-size:1.1rem;margin:8px auto;max-width:32em}
+section{display:none}section.on{display:block;animation:in .4s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+button{font:800 1rem Nunito,system-ui,sans-serif;cursor:pointer;border:0;color:var(--ink);background:var(--paper);border-radius:40px;padding:12px 20px;box-shadow:0 5px 0 var(--deep);transition:transform .12s,box-shadow .12s}
+button:hover:enabled{transform:translateY(-2px);box-shadow:0 7px 0 var(--deep)}
+button:active:enabled{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.big{background:var(--sun);font-size:1.3rem;padding:17px 34px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.sheet{background:var(--paper);border-radius:14px;box-shadow:0 10px 0 var(--deep);aspect-ratio:1;width:100%;display:block}
+/* landing doodle */
+.hero{width:min(360px,80%);margin:8px auto;rotate:-3deg}
+.hero path,.hero circle{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* waiting globe */
+.globe{font-size:6rem;display:inline-block;animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.count{font-size:9rem;animation:pop .9s}
+@keyframes pop{0%{transform:scale(2.2);opacity:0}35%{opacity:1}100%{transform:scale(1)}}
+/* drawing */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:520px;margin:0 auto 12px;text-align:left}
+.ring{width:78px;height:78px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 1.6rem "Lilita One",system-ui,sans-serif}
+.ring.hurry{animation:beat .5s infinite alternate}
+@keyframes beat{to{transform:scale(1.14)}}
+.pad{max-width:min(520px,62vh);margin:0 auto}
+.pad canvas{touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:20px}
+.sw{width:34px;height:34px;padding:0;border:3px solid var(--paper);border-radius:50%}
+.tools button{box-shadow:0 3px 0 var(--deep)}
+.tools button[aria-pressed=true]{outline:4px solid var(--sun)}
+.tools .t{padding:8px 13px}
+/* reveal */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+figure{animation:flip .7s ease-out backwards}figure:nth-child(2){animation-delay:.25s}
+@keyframes flip{from{transform:perspective(900px) rotateY(90deg)}}
+figcaption{font-weight:800;margin-top:18px;min-height:1.5em}
+.wrapc{position:relative}
+.stamp{position:absolute;right:6%;top:6%;font:400 1.5rem "Lilita One",system-ui,sans-serif;border:4px solid currentColor;border-radius:10px;padding:4px 12px;rotate:12deg;background:var(--paper);color:var(--stamp);animation:slam .45s cubic-bezier(.2,2,.4,1)}
+.stamp.ok{color:#13834a}
+@keyframes slam{from{transform:scale(3);opacity:0}}
+.emo{font-size:1.6rem;padding:8px 14px}
+.say{font-size:.9rem;padding:9px 14px}
+.fly{position:fixed;bottom:-60px;font-size:3.2rem;pointer-events:none;z-index:5;animation:fly 2.2s ease-out forwards}
+@keyframes fly{20%{transform:translate(20px,-25vh) scale(1.3)}to{transform:translate(-30px,-95vh);opacity:0}}
+.bubble{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--sun);color:var(--ink);font-weight:800;padding:14px 22px;border-radius:30px;z-index:6;animation:in .3s;box-shadow:0 5px 0 var(--deep)}
+.link{background:none;box-shadow:none;color:var(--paper);text-decoration:underline}
+.link:hover:enabled{box-shadow:none}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;animation:drop 2.4s ease-in forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(700deg)}}
+@media (max-width:560px){.duo{gap:10px}.stamp{font-size:1rem}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="brand">Draw Me a Country ✏️</span><span id="online" aria-live="polite">Connecting…</span></header>
+
+<section id="home" class="on">
+  <h1>30 seconds.<br>One stranger.</h1>
+  <p>You each get a secret country. Draw it, guess theirs, and react.</p>
+  <div class="sheet hero" aria-hidden="true">
+    <svg viewBox="0 0 300 300">
+      <path pathLength="1" d="M35 235 L115 105 L150 160 L185 125 L265 235 Z"/>
+      <path pathLength="1" style="animation-delay:1s" d="M93 141 L108 155 L118 140 L131 154 L138 141"/>
+      <circle pathLength="1" style="animation-delay:1.8s;stroke:#e5484d" cx="215" cy="75" r="32"/>
+      <path pathLength="1" style="animation-delay:2.5s;stroke:#0f6f78" d="M40 262 q20 -16 40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+    </svg>
+  </div>
+  <div class="row"><button class="big" data-find disabled>Find a stranger</button></div>
+  <p>No login. Nothing saved.</p>
+</section>
+
+<section id="wait">
+  <div class="globe">🌍</div>
+  <h2>Looking for a stranger…</h2>
+  <p>If nobody shows up in a few seconds, a practice bot steps in.</p>
+  <div class="row"><button data-home>Cancel</button></div>
+</section>
+
+<section id="ready"><h2 id="vs"></h2><div class="count num" id="count" aria-live="assertive">3</div></section>
+
+<section id="draw">
+  <div class="bar">
+    <div><p style="margin:0">Draw this secret country</p><h2 id="country"></h2><span id="partner">No writing its name!</span></div>
+    <div class="ring" id="ring" role="timer"><svg width="78" height="78" viewBox="0 0 78 78"><circle cx="39" cy="39" r="33" stroke="#08474e"/><circle id="arc" cx="39" cy="39" r="33" stroke="#ffc43d" stroke-dasharray="207.4"/></svg><b id="secs">30</b></div>
+  </div>
+  <div class="pad"><canvas class="sheet" id="pad" width="1000" height="1000" aria-label="Drawing area"></canvas></div>
+  <div class="tools" id="tools"></div>
+  <div class="row"><button class="big" id="done">I'm done</button></div>
+</section>
+
+<section id="reveal">
+  <h2 id="title">What did they draw?</h2>
+  <div class="duo">
+    <figure><div class="wrapc" id="theirWrap"><canvas class="sheet" id="theirs" width="1000" height="1000" aria-label="Stranger's drawing"></canvas></div><figcaption id="theirCap">The stranger's drawing</figcaption></figure>
+    <figure><div class="wrapc" id="mineWrap"><canvas class="sheet" id="mine" width="1000" height="1000" aria-label="Your drawing"></canvas></div><figcaption id="mineCap"></figcaption></figure>
+  </div>
+  <div class="row" id="options"></div>
+  <div class="row" id="emojis"></div>
+  <div class="row" id="phrases"></div>
+  <div class="row"><button class="big" data-find>Next stranger</button><button id="share">Save picture</button></div>
+  <button class="link" id="report">Hide their drawing and leave</button>
+</section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = ['#1d2340','#e5484d','#ff8c1a','#ffc43d','#1f9d55','#2a7de1','#8b5cf6','#8a5a2b'];
+let ws, strokes = [], theirs = [], color = COLORS[0], size = 12, drawing = null, locked = true, bot = false, myCountry = '', theirCountry = '', tick, countTimer;
+
+const show = id => { document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); };
+const send = m => ws.readyState === 1 && ws.send(JSON.stringify(m));
+const stop = () => { clearInterval(tick); clearInterval(countTimer); locked = true; };
+function button(text, fn, cls = '') { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = () => fn(b); return b; }
+
+/* canvas */
+function paint(ctx, s, upto = s.p.length) {
+  ctx.strokeStyle = ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (s.p.length === 1) { ctx.arc(...s.p[0], s.w / 2, 0, 7); ctx.fill(); return; }
+  ctx.moveTo(...s.p[0]);
+  for (let i = 1; i < upto; i++) ctx.lineTo(...s.p[i]);
+  ctx.stroke();
+}
+function render(canvas, list) { const c = canvas.getContext('2d'); c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 1000, 1000); list.forEach(s => paint(c, s)); }
+let replayId = 0;
+function replay(canvas, list) {
+  const id = ++replayId, c = canvas.getContext('2d');
+  render(canvas, []);
+  const start = performance.now();
+  const frame = now => {
+    if (id !== replayId) return;
+    const t = Math.min(1, (now - start) / 2500), upto = Math.ceil(t * list.length);
+    render(canvas, list.slice(0, upto));
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+const pad = $('#pad');
+const point = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top].map(v => Math.round(Math.max(0, Math.min(1000, v / r.width * 1000)))); };
+pad.onpointerdown = e => { if (locked || drawing || strokes.length >= 300) return; pad.setPointerCapture(e.pointerId); drawing = { c: color, w: size, p: [point(e)] }; strokes.push(drawing); render(pad, strokes); };
+pad.onpointermove = e => { if (!drawing || locked) return; const q = point(e), last = drawing.p.at(-1); if (Math.hypot(q[0] - last[0], q[1] - last[1]) < 5) return; drawing.p.push(q); render(pad, strokes); };
+pad.onpointerup = pad.onpointercancel = () => (drawing = null);
+
+/* tools */
+const tools = $('#tools');
+const press = (group, b) => tools.querySelectorAll(group).forEach(x => x.setAttribute('aria-pressed', x === b));
+COLORS.forEach((c, i) => { const b = button('', b => { color = c; press('.sw', b); }, 'sw'); b.style.background = c; b.setAttribute('aria-label', ['Black','Red','Orange','Yellow','Green','Blue','Purple','Brown'][i]); b.setAttribute('aria-pressed', !i); tools.append(b); });
+[['Thin', 6], ['Medium', 12], ['Thick', 34]].forEach(([t, w]) => { const b = button(t, b => { size = w; press('.br', b); }, 't br'); b.setAttribute('aria-pressed', w === 12); tools.append(b); });
+tools.append(button('Eraser', b => { color = '#fffdf6'; press('.sw', b); tools.querySelector('.er').setAttribute('aria-pressed', true); }, 't er sw-off'));
+tools.querySelector('.er').classList.add('sw'); tools.querySelector('.er').style.cssText = 'width:auto;height:auto;border-radius:40px;padding:5px 13px';
+tools.append(button('Undo', () => { if (!locked) { strokes.pop(); render(pad, strokes); } }, 't'));
+
+/* round */
+function submit() {
+  if (locked) return;
+  stop(); drawing = null;
+  send({ type: 'drawing', strokes });
+  $('#done').disabled = true;
+  $('#done').textContent = 'Waiting for their drawing…';
+}
+function start(m) {
+  stop(); replayId++;
+  myCountry = m.country; bot = m.bot; theirCountry = ''; strokes = []; theirs = [];
+  render(pad, []);
+  $('#country').textContent = myCountry;
+  $('#partner').textContent = 'No writing its name!';
+  $('#done').disabled = false; $('#done').textContent = "I'm done";
+  $('#vs').textContent = bot ? 'No one free, so meet the practice bot 🤖' : 'Stranger found! 👋';
+  let n = 3;
+  const count = () => { const c = $('#count'); c.textContent = n; c.style.animation = 'none'; c.offsetWidth; c.style.animation = ''; };
+  count(); show('ready');
+  countTimer = setInterval(() => {
+    if (--n > 0) return count();
+    clearInterval(countTimer); show('draw'); locked = false;
+    const end = Date.now() + m.ms;
+    const update = () => {
+      const left = Math.max(0, end - Date.now());
+      $('#secs').textContent = Math.ceil(left / 1000);
+      $('#arc').style.strokeDashoffset = 207.4 * (1 - left / m.ms);
+      $('#ring').classList.toggle('hurry', left <= 5000);
+      if (!left) submit();
+    };
+    update(); tick = setInterval(update, 100);
+  }, 1000);
+}
+function reveal(m) {
+  stop(); theirs = m.strokes;
+  $('#title').textContent = 'What did they draw?';
+  $('#theirCap').textContent = bot ? "The practice bot's drawing" : "The stranger's drawing";
+  $('#mineCap').textContent = 'You drew ' + myCountry;
+  document.querySelectorAll('.stamp').forEach(s => s.remove());
+  $('#options').replaceChildren(...m.options.map(c => button(c, () => { send({ type: 'guess', country: c }); $('#options').querySelectorAll('button').forEach(b => (b.disabled = true)); })));
+  document.querySelectorAll('#emojis button,#phrases button').forEach(b => (b.disabled = false));
+  show('reveal'); render($('#mine'), strokes); replay($('#theirs'), theirs);
+}
+function stamp(where, ok, text) { const s = document.createElement('span'); s.className = 'stamp' + (ok ? ' ok' : ''); s.textContent = text; $(where).append(s); }
+function confetti() { for (let i = 0; i < 50; i++) { const p = document.createElement('i'); p.className = 'confetti'; p.style.cssText = `left:${Math.random() * 100}vw;background:${COLORS[1 + i % 6]};animation-delay:${Math.random() * .6}s`; document.body.append(p); setTimeout(() => p.remove(), 3200); } }
+function fly(emoji) { for (let i = 0; i < 5; i++) { const s = document.createElement('span'); s.className = 'fly'; s.textContent = emoji; s.style.cssText = `left:${10 + Math.random() * 75}vw;animation-delay:${i * .12}s`; document.body.append(s); setTimeout(() => s.remove(), 3000); } }
+function bubble(text) { $('.bubble')?.remove(); const d = document.createElement('div'); d.className = 'bubble'; d.setAttribute('role', 'status'); d.textContent = text; document.body.append(d); setTimeout(() => d.remove(), 3000); }
+
+['😂','😍','🔥','👏','🤯','💀'].forEach(e => $('#emojis').append(button(e, () => { send({ type: 'react', emoji: e }); fly(e); }, 'emo')));
+['Masterpiece!','What is that?','So close!','Hello from me!','One more?'].forEach(p => $('#phrases').append(button(p, () => { send({ type: 'react', phrase: p }); bubble('You: ' + p); }, 'say')));
+
+function goHome() { stop(); send({ type: 'leave' }); show('home'); }
+document.querySelectorAll('[data-find]').forEach(b => (b.onclick = () => { stop(); replayId++; show('wait'); send({ type: 'find' }); }));
+document.querySelector('[data-home]').onclick = goHome;
+$('#done').onclick = submit;
+$('#report').onclick = () => { render($('#theirs'), []); theirs = []; replayId++; goHome(); bubble('Drawing hidden. You left that stranger.'); };
+$('#share').onclick = () => {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+  const x = c.getContext('2d');
+  x.fillStyle = '#0f6f78'; x.fillRect(0, 0, 1200, 800);
+  x.fillStyle = '#fffdf6'; x.textAlign = 'center'; x.font = '64px "Lilita One", sans-serif'; x.fillText('Draw Me a Country', 600, 100);
+  const a = document.createElement('canvas'), b = document.createElement('canvas');
+  a.width = a.height = b.width = b.height = 1000;
+  render(a, theirs); render(b, strokes);
+  x.drawImage(a, 50, 160, 530, 530); x.drawImage(b, 620, 160, 530, 530);
+  x.font = '36px "Lilita One", sans-serif';
+  x.fillText((bot ? 'Practice bot' : 'A stranger') + (theirCountry ? ' drew ' + theirCountry : ' drew ???'), 315, 750);
+  x.fillText('I drew ' + myCountry, 885, 750);
+  const l = document.createElement('a'); l.download = 'draw-me-a-country.png'; l.href = c.toDataURL(); l.click();
+};
+
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+  ws.onopen = () => document.querySelectorAll('[data-find]').forEach(b => (b.disabled = false));
+  ws.onclose = () => { stop(); show('home'); $('#online').textContent = 'Reconnecting…'; document.querySelectorAll('[data-find]').forEach(b => (b.disabled = true)); setTimeout(connect, 2000); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'online') $('#online').textContent = '🟢 ' + m.n + ' online';
+    if (m.type === 'start') start(m);
+    if (m.type === 'partnerDone') $('#partner').textContent = 'They finished already!';
+    if (m.type === 'reveal') reveal(m);
+    if (m.type === 'result') { theirCountry = m.answer; $('#title').textContent = m.right ? 'You got it! 🎉' : 'Not quite!'; $('#theirCap').textContent = 'It was ' + m.answer; stamp('#theirWrap', m.right, m.right ? 'CORRECT' : 'NOPE'); if (m.right) confetti(); }
+    if (m.type === 'partnerGuessed') { $('#mineCap').textContent = `You drew ${myCountry}. ${bot ? 'Bot\'s random guess:' : 'They guessed'} ${m.guess}.`; stamp('#mineWrap', m.right, m.right ? 'GOT IT' : 'MISSED'); }
+    if (m.type === 'react') m.emoji ? fly(m.emoji) : bubble('Stranger: ' + m.phrase);
+    if (m.type === 'left') {
+      bubble('The stranger left.');
+      if ($('#reveal').classList.contains('on')) { document.querySelectorAll('#emojis button,#phrases button,#options button').forEach(b => (b.disabled = true)); }
+      else { stop(); show('home'); }
+    }
+  };
+}
+connect();
+</script>
+</body>
+</html>
